@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import {
@@ -31,8 +31,16 @@ const ForgotPassword = () => {
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const token = useResetPasswordStore((state: any) => state.token);
+  const setToken = useResetPasswordStore((state: any) => state.setToken);
+  const hydrateToken = useResetPasswordStore(
+    (state: any) => state.hydrateToken
+  );
   const { toast } = useToast();
   const router = useRouter();
+
+  useEffect(() => {
+    hydrateToken();
+  }, [hydrateToken]);
 
   const lottieProps = {
     loop: true,
@@ -54,7 +62,7 @@ const ForgotPassword = () => {
       return await resetPassword(email);
     },
     onSuccess: (data) => {
-      
+      setToken("");
       toast({
         title: "Success",
         description: data.message,
@@ -76,8 +84,18 @@ const ForgotPassword = () => {
   });
 
   async function onSubmit(values: z.infer<typeof restPasswordSchema>) {
+    const activeToken = token || hydrateToken();
+    if (!activeToken) {
+      toast({
+        title: "Session Expired",
+        description: "Please verify your email code again.",
+        variant: "destructive",
+      });
+      router.replace("/forgot-password");
+      return;
+    }
     setIsSubmitting(true);
-    mutation.mutate({ password: values.password, token });
+    mutation.mutate({ password: values.password, token: activeToken });
   }
   return (
     <main

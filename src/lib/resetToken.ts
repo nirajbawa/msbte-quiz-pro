@@ -7,18 +7,11 @@ export interface ResetTokenPayload {
 }
 
 function base64UrlEncode(input: Buffer | string): string {
-  return Buffer.from(input)
-    .toString("base64")
-    .replace(/=/g, "")
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_");
+  return Buffer.from(input).toString("base64url");
 }
 
 function base64UrlDecode(input: string): Buffer {
-  const padded =
-    input.replace(/-/g, "+").replace(/_/g, "/") +
-    "===".slice((input.length + 3) % 4);
-  return Buffer.from(padded, "base64");
+  return Buffer.from(input, "base64url");
 }
 
 /**
