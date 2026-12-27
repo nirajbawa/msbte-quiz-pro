@@ -1,6 +1,6 @@
-import { resend } from "@/lib/resend";
 import { ApiResponse } from "@/types/ApiResponse";
 import contactEmail from "@/emails/contactEmail";
+import { sendTemplateEmail } from "@/lib/emailService";
 
 export async function sendContactUsEmail(
   email: string,
@@ -8,16 +8,11 @@ export async function sendContactUsEmail(
   subject: string,
   message: string
 ): Promise<ApiResponse> {
-  try {
-    await resend.emails.send({
-      from: "contact-us@msbtewallah.in",
-      to: process.env.CONTACT_US_EMAIL || "",
-      subject: "MSBTE Quiz - Contact Us Email",
-      react: contactEmail({ email, fullName, subject, message }),
-    });
-    return { success: true, message: "contact us email send successfully" };
-  } catch (emailError) {
-    console.error("Error sending contact us email", emailError);
-    return { success: false, message: "Failed to send contact us email" };
-  }
+  return sendTemplateEmail({
+    recipient: process.env.CONTACT_US_EMAIL || "",
+    subject: "MSBTE Quiz - Contact Us Email",
+    react: contactEmail({ email, fullName, subject, message }),
+    successMessage: "contact us email send successfully",
+    failureMessage: "Failed to send contact us email",
+  });
 }
