@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import dbConnect from "@/lib/dbConnect";
-import jwt from "jsonwebtoken";
+import { verifyResetToken } from "@/lib/resetToken";
 import UserModel from "@/models/User";
 import bcrypt from "bcryptjs";
 
@@ -9,11 +9,7 @@ export async function POST(req: NextRequest) {
   try {
     const { token, password } = await req.json();
     const s = process.env.RESET_TOKEN_SECRET || "";
-    const decodedToken = jwt.verify(token, s) as {
-      email: string;
-      expiry: string;
-      iat: number;
-    };
+    const decodedToken = verifyResetToken(token, s);
 
     if (!decodedToken) {
       return Response.json(

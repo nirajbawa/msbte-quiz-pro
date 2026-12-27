@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import UserModel from "@/models/User";
-import jwt from "jsonwebtoken";
+import { signResetToken } from "@/lib/resetToken";
 
 export async function POST(req: NextRequest) {
   await dbConnect();
@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
           let expiryDate = new Date();
           expiryDate.setMinutes(expiryDate.getMinutes() + 5);
 
-          const user_token = jwt.sign(
+          const user_token = signResetToken(
             { email: user.email, expiry: expiryDate },
             s
           );
