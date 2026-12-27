@@ -9,7 +9,7 @@ export async function GET(
 ) {
   await dbConnect();
   try {
-    const email = params.email;
+    const email = decodeURIComponent(params.email);
     const existingVerifiedEmail = await UserModel.findOne({
       email,
       isVerified: true,

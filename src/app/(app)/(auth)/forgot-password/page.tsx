@@ -57,7 +57,9 @@ const ForgotPassword = () => {
         description: data.message,
         variant: "default",
       });
-      router.replace(`/forgot-password/verify/${form.watch("email")}`);
+      router.replace(
+        `/forgot-password/verify/${encodeURIComponent(form.watch("email"))}`
+      );
       setIsSubmitting(false);
     },
     onError: (error) => {

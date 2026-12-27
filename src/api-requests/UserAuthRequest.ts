@@ -14,7 +14,7 @@ export const verifyUser = async (data: any): Promise<ApiResponse> => {
 
 export const forgotPassword = async (email: any): Promise<ApiResponse> => {
   const response = await axios.get<ApiResponse>(
-    `/api/auth/forgot-password/${email}`
+    `/api/auth/forgot-password/${encodeURIComponent(email)}`
   );
   return response.data;
 };

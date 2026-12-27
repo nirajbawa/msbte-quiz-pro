@@ -45,7 +45,7 @@ const SignUpForm = () => {
         description: data.message,
         variant: "default",
       });
-      router.replace(`/verify/${email}`);
+      router.replace(`/verify/${encodeURIComponent(email)}`);
       setIsSubmitting(false);
     },
     onError: (error) => {
