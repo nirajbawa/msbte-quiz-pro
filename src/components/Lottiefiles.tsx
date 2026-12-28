@@ -1,8 +1,5 @@
 "use client";
-import React from "react";
-import dynamic from "next/dynamic";
-
-const Lottie = dynamic(() => import("react-lottie"), { ssr: false });
+import React, { useEffect, useRef } from "react";
 
 interface lottieProps {
   animationData: any;
@@ -19,21 +16,46 @@ const Lottiefiles = ({
   height,
   width,
 }: lottieProps) => {
-  const defaultOptions = {
-    loop: loop,
-    autoplay: autoplay,
-    animationData: animationData,
-    rendererSettings: {
-      preserveAspectRatio: "xMidYMid slice",
-    },
-  };
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let anim: { destroy: () => void } | undefined;
+    let cancelled = false;
+
+    import("lottie-web").then((lottieModule) => {
+      if (cancelled || !containerRef.current) return;
+      const lottie = lottieModule.default || lottieModule;
+      anim = lottie.loadAnimation({
+        container: containerRef.current,
+        renderer: "svg",
+        loop: loop !== false,
+        autoplay: autoplay !== false,
+        animationData,
+        rendererSettings: {
+          preserveAspectRatio: "xMidYMid slice",
+        },
+      });
+    });
+
+    return () => {
+      cancelled = true;
+      anim?.destroy();
+    };
+  }, [animationData, autoplay, loop]);
+
+  const toCssSize = (size: string | number) =>
+    typeof size === "number" ? `${size}px` : size || "100%";
 
   return (
-    <Lottie
-      options={defaultOptions}
-      isClickToPauseDisabled={true}
-      height={height}
-      width={width}
+    <div
+      ref={containerRef}
+      style={{
+        width: toCssSize(width),
+        height: toCssSize(height),
+        overflow: "hidden",
+        margin: "0 auto",
+        outline: "none",
+      }}
     />
   );
 };
